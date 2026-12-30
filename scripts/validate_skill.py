@@ -52,6 +52,9 @@ def _check_links(path: Path, root: Path, errors: list[str]) -> None:
     text = path.read_text(encoding="utf-8")
     targets = re.findall(r"!?\[[^\]]*\]\(([^)]+)\)", text)
     targets += re.findall(r'<img[^>]+src="([^"]+)"', text)
+    for tag in re.findall(r"<img\b[^>]*>", text, re.I):
+        if not re.search(r"(?<![-\w])alt\s*=", tag, re.I):
+            errors.append(f"{path.relative_to(root)}: <img> tag is missing an alt attribute: {tag}")
     for raw in targets:
         target = raw.strip()
         if target.startswith(("http://", "https://", "#", "mailto:")):

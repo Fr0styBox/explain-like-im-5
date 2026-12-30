@@ -90,6 +90,28 @@ class ValidateSkillTests(unittest.TestCase):
             write(root / "README.md", "[Site](https://example.com) [Top](#top)\n")
             self.assertEqual(validate_skill(root), [])
 
+    def test_image_without_alt_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_skill(Path(tmp))
+            write(root / "assets" / "icon.svg", "<svg/>")
+            write(root / "README.md", '<img src="assets/icon.svg">\n')
+            errors = validate_skill(root)
+            self.assertTrue(any("missing an alt attribute" in e for e in errors), errors)
+
+    def test_image_with_empty_alt_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_skill(Path(tmp))
+            write(root / "assets" / "icon.svg", "<svg/>")
+            write(root / "README.md", '<img src="assets/icon.svg" alt="">\n')
+            self.assertEqual(validate_skill(root), [])
+
+    def test_image_with_descriptive_alt_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_skill(Path(tmp))
+            write(root / "assets" / "icon.svg", "<svg/>")
+            write(root / "README.md", '<img src="assets/icon.svg" alt="ELI5 icon">\n')
+            self.assertEqual(validate_skill(root), [])
+
     def test_nested_skill_md_rejected_outside_evals(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_skill(Path(tmp))
